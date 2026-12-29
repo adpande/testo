@@ -190,6 +190,33 @@ max_steps: 6
 - The signed-in email `demo@example.com` is visible.
 ```
 
+### F. Using Environment Variables (`.env`)
+
+Keep URLs and credentials out of committed `.md` files by loading them from `.env` (auto-loaded) or `--env-file <path>`:
+
+```env
+# .env
+APP_URL=https://staging.example.com
+TEST_EMAIL=qa@example.com
+TEST_PASSWORD=secret
+```
+
+```markdown
+---
+name: Login With Env Vars
+url: /login
+order: 1
+---
+1. Enter `{{env.TEST_EMAIL}}` into the email field.
+2. Enter `{{env.TEST_PASSWORD}}` into the password field.
+3. Click the "Sign in" button.
+
+## Expected
+- Navigates to `{{base_url}}/dashboard`.
+```
+
+When `runner.base_url: "${APP_URL}"` is set in `testo.yaml`, relative URLs like `url: /login` automatically resolve against it.
+
 ---
 
 ## 5. Best Practices for Local Ollama Models

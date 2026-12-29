@@ -9,6 +9,10 @@ ollama:
 
 testcases_dir: "testcases"
 
+# Optional .env file loaded for ${VAR} / ${VAR:-default} expansion in testo.yaml and {{env.VAR}} in tests.
+# (A .env file in the working directory is also auto-loaded if present.)
+# env_file: ".env"
+
 git:
   # Optional Git repository URL containing Markdown test cases (or set TESTO_GIT_REPO).
   # Example: "https://github.com/org/my-testcases.git"

@@ -33,6 +33,7 @@ func SupportedEngines() []string {
 }
 
 type Config struct {
+	EnvFile       string              `yaml:"env_file"`
 	Ollama        OllamaConfig        `yaml:"ollama"`
 	TestCasesDir  string              `yaml:"testcases_dir"`
 	Git           GitConfig           `yaml:"git"`
@@ -352,8 +353,22 @@ func Load(path string, explicit bool) (Config, error) {
 		return cfg, fmt.Errorf("read config %q: %w", path, err)
 	}
 
+	// Silently load default .env if present before expanding ${VAR} placeholders.
+	_ = LoadEnvFile(".env", false)
+	data = ExpandEnvPlaceholders(data)
+
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return cfg, fmt.Errorf("parse config %q: %w", path, err)
+	}
+
+	if strings.TrimSpace(cfg.EnvFile) != "" {
+		if err := LoadEnvFile(cfg.EnvFile, true); err != nil {
+			return cfg, err
+		}
+		data = ExpandEnvPlaceholders(data)
+		if err := yaml.Unmarshal(data, &cfg); err != nil {
+			return cfg, fmt.Errorf("re-parse config %q: %w", path, err)
+		}
 	}
 
 	cfg.applyDefaults()

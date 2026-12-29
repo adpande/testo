@@ -90,3 +90,23 @@ func TestPlanExecutionGroupsAndIsolation(t *testing.T) {
 		t.Fatalf("expected shared group unit to become serial when a member sets parallel=false: %+v", serialUnits)
 	}
 }
+
+func TestResolveURLAndTemplateVars(t *testing.T) {
+	cfg := config.Default()
+	cfg.Runner.BaseURL = "https://staging.example.com/"
+	t.Setenv("TESTO_QA_EMAIL", "qa@staging.example.com")
+
+	r := New(cfg, nil, nil)
+
+	if got := r.resolveURL("/login"); got != "https://staging.example.com/login" {
+		t.Fatalf("expected joined relative URL, got %q", got)
+	}
+	if got := r.resolveURL("{{base_url}}/dashboard"); got != "https://staging.example.com/dashboard" {
+		t.Fatalf("expected expanded base_url, got %q", got)
+	}
+	body := r.applyTemplateVars("Login as {{env.TESTO_QA_EMAIL}} at {{base_url}}/login")
+	want := "Login as qa@staging.example.com at https://staging.example.com/login"
+	if body != want {
+		t.Fatalf("expected %q, got %q", want, body)
+	}
+}

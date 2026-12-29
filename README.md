@@ -157,6 +157,7 @@ flowchart LR
 | Flag | Default | Description |
 |---|---|---|
 | `--config <path>` | `testo.yaml` | Path to YAML config file (errors if explicitly passed and missing). |
+| `--env-file <path>` | *(`.env`)* | Load environment variables from a `.env` file before reading config. |
 | `--model <name>` | *(from config)* | Override `ollama.model`. |
 | `--ollama-url <url>` | *(from config)* | Override `ollama.url`. |
 | `--browser <engine>` | *(from config)* | `lightpanda`, `chromium`, `chrome-headless-shell`, `obscura`, `moli`, or `cdp`. |
@@ -199,6 +200,9 @@ ollama:
   temperature: 0.0
 
 testcases_dir: "testcases"
+
+# Optional .env file for ${VAR} / ${VAR:-default} expansion in testo.yaml and {{env.VAR}} in tests.
+# env_file: ".env"
 
 git:
   # Optional Git repository URL containing Markdown test cases (or TESTO_GIT_REPO).
@@ -268,6 +272,7 @@ visual:
 
 | Key | Code Default | Notes |
 |---|---|---|
+| `env_file` | `""` | Optional `.env` file loaded before config parsing (a root `.env` is auto-loaded if present). Existing OS env vars always take precedence. |
 | `ollama.url` | `http://localhost:11434` | Local or remote Ollama server URL. |
 | `ollama.model` | `llama3.2` | Checked-in `testo.yaml` sets `gemma4`. |
 | `ollama.timeout_seconds` | `120` | HTTP request timeout to Ollama. |
@@ -292,6 +297,13 @@ visual:
 | `notifications.google_chat.on` | `failure` | `failure` (only failed tests) or `all` (every execution, pass or fail). |
 | `visual.enabled` | `false` | Enables PNG regression diffing (rendering browsers only). |
 | `visual.threshold` | `0.01` | Maximum allowed changed pixel ratio (`0.01` = 1%). |
+
+### Environment Variables & `.env` Files
+
+Testo automatically loads a `.env` file from the working directory (if present) or an explicit file via `env_file:` in `testo.yaml` / `--env-file <path>`, without overwriting variables already set in your OS environment.
+
+- **In `testo.yaml`:** expand variables with `${VAR}` or `${VAR:-default}` (for example `base_url: "${APP_URL:-http://localhost:3000}"` or `webhook_url: "${TESTO_GOOGLE_CHAT_WEBHOOK}"`).
+- **In test case `.md` files:** use `{{env.VAR_NAME}}` and `{{base_url}}` in `url` or instructions, and use relative paths like `url: /login` to join automatically against `runner.base_url`.
 
 ---
 

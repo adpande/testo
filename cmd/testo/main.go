@@ -80,6 +80,7 @@ Usage:
 
 Common flags:
   --config <path>              Path to YAML config file (default: testo.yaml)
+  --env-file <path>            Load environment variables from a .env file before reading config
   --model <name>               Override Ollama model from config
   --ollama-url <url>           Override Ollama base URL from config
   --browser <engine>           Override browser engine (chromium, chrome-headless-shell, lightpanda, obscura, moli, cdp)
@@ -96,6 +97,7 @@ Common flags:
 type commonFlags struct {
 	configPath        string
 	configExplicit    bool
+	envFile           string
 	model             string
 	ollamaURL         string
 	browserEngine     string
@@ -111,6 +113,7 @@ type commonFlags struct {
 func registerCommonFlags(fs *flag.FlagSet) *commonFlags {
 	cf := &commonFlags{}
 	fs.StringVar(&cf.configPath, "config", config.DefaultFile, "Path to YAML config file")
+	fs.StringVar(&cf.envFile, "env-file", "", "Load environment variables from a .env file")
 	fs.StringVar(&cf.model, "model", "", "Override Ollama model")
 	fs.StringVar(&cf.ollamaURL, "ollama-url", "", "Override Ollama base URL")
 	fs.StringVar(&cf.browserEngine, "browser", "", "Override browser engine (chromium, chrome-headless-shell, lightpanda, obscura, moli, cdp)")
@@ -130,6 +133,11 @@ func loadConfig(fs *flag.FlagSet, cf *commonFlags) (config.Config, error) {
 			cf.configExplicit = true
 		}
 	})
+	if cf.envFile != "" {
+		if err := config.LoadEnvFile(cf.envFile, true); err != nil {
+			return config.Config{}, err
+		}
+	}
 	cfg, err := config.Load(cf.configPath, cf.configExplicit)
 	if err != nil {
 		return cfg, err
@@ -719,6 +727,9 @@ const defaultYAML = `ollama:
   temperature: 0.0
 
 testcases_dir: "testcases"
+
+# Optional .env file loaded for ${VAR} / ${VAR:-default} expansion in testo.yaml and {{env.VAR}} in tests.
+# env_file: ".env"
 
 git:
   # Optional Git repository URL containing Markdown test cases (or set TESTO_GIT_REPO).

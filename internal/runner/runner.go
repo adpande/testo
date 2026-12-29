@@ -3,7 +3,9 @@ package runner
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -340,6 +342,9 @@ func (r *Runner) Run(ctx context.Context, tc testcase.TestCase) (res Result) {
 
 // RunWithPage executes tc on the caller-provided page without closing it.
 func (r *Runner) RunWithPage(ctx context.Context, tc testcase.TestCase, page *rod.Page) (res Result) {
+	tc.URL = r.resolveURL(tc.URL)
+	tc.Body = r.applyTemplateVars(tc.Body)
+
 	start := time.Now()
 	res = Result{
 		TestCase:  tc,
@@ -511,6 +516,36 @@ func (r *Runner) runVisualCheck(page *rod.Page, tc testcase.TestCase, res *Resul
 			res.Reason = fmt.Sprintf("%s; visual diff failed: %.2f%% pixels changed (threshold %.2f%%, diff: %s)", res.Reason, diffRes.DiffRatio*100, threshold*100, diffRes.DiffPath)
 		}
 	}
+}
+
+func (r *Runner) resolveURL(rawURL string) string {
+	u := strings.TrimSpace(r.applyTemplateVars(rawURL))
+	if u == "" {
+		return ""
+	}
+	if strings.HasPrefix(u, "/") && strings.TrimSpace(r.cfg.Runner.BaseURL) != "" {
+		return strings.TrimRight(strings.TrimSpace(r.cfg.Runner.BaseURL), "/") + u
+	}
+	return u
+}
+
+var envTemplateRe = regexp.MustCompile(`\{\{env\.([A-Za-z_][A-Za-z0-9_]*)\}\}`)
+
+func (r *Runner) applyTemplateVars(s string) string {
+	if !strings.Contains(s, "{{") {
+		return s
+	}
+	out := strings.ReplaceAll(s, "{{base_url}}", strings.TrimRight(strings.TrimSpace(r.cfg.Runner.BaseURL), "/"))
+	out = envTemplateRe.ReplaceAllStringFunc(out, func(m string) string {
+		sub := envTemplateRe.FindStringSubmatch(m)
+		if len(sub) == 2 {
+			if val, ok := os.LookupEnv(sub[1]); ok {
+				return val
+			}
+		}
+		return m
+	})
+	return out
 }
 
 func (r *Runner) captureFailureScreenshot(page *rod.Page, tc testcase.TestCase, res *Result) {

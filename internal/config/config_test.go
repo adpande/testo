@@ -179,6 +179,56 @@ func TestRunnerSharedGroupSessionConfig(t *testing.T) {
 	}
 }
 
+func TestEnvFileAndPlaceholderExpansion(t *testing.T) {
+	dir := t.TempDir()
+	envPath := filepath.Join(dir, ".env.test")
+	envContent := `
+# Comment line
+export TESTO_TEST_URL="https://envfile.example.com"
+TESTO_TEST_MODEL='qwen2.5'
+`
+	if err := os.WriteFile(envPath, []byte(envContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TESTO_TEST_URL", "")
+	_ = os.Unsetenv("TESTO_TEST_URL")
+	_ = os.Unsetenv("TESTO_TEST_MODEL")
+	t.Cleanup(func() {
+		_ = os.Unsetenv("TESTO_TEST_URL")
+		_ = os.Unsetenv("TESTO_TEST_MODEL")
+	})
+
+	if err := LoadEnvFile(envPath, true); err != nil {
+		t.Fatalf("LoadEnvFile failed: %v", err)
+	}
+
+	yamlBytes := []byte(`
+url: "${TESTO_TEST_URL}"
+model: "${TESTO_TEST_MODEL}"
+fallback: "${TESTO_UNSET_VAR:-default-val}"
+`)
+	expanded := string(ExpandEnvPlaceholders(yamlBytes))
+	if !containsAll(expanded, "https://envfile.example.com", "qwen2.5", "default-val") {
+		t.Fatalf("unexpected expanded YAML:\n%s", expanded)
+	}
+}
+
+func containsAll(s string, subs ...string) bool {
+	for _, sub := range subs {
+		found := false
+		for i := 0; i+len(sub) <= len(s); i++ {
+			if s[i:i+len(sub)] == sub {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
+}
+
 func TestGitConfigValidationAndDefaults(t *testing.T) {
 	cfg := Default()
 	if cfg.Git.IsEnabled() || cfg.Git.ShouldAutoSync() {
