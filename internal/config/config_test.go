@@ -153,6 +153,15 @@ func TestGoogleChatConfig(t *testing.T) {
 	if err := badMode.Validate(); err == nil {
 		t.Fatalf("expected error for invalid mode")
 	}
+	if got := (GoogleChatConfig{}).NormalizedOn(); got != "failure" {
+		t.Fatalf("expected default on=failure, got %q", got)
+	}
+	if got := (GoogleChatConfig{On: "always"}).NormalizedOn(); got != "all" {
+		t.Fatalf("expected alias always->all, got %q", got)
+	}
+	if err := (GoogleChatConfig{On: "sometimes"}).Validate(); err == nil {
+		t.Fatalf("expected error for invalid on value")
+	}
 }
 
 func TestRunnerSharedGroupSessionConfig(t *testing.T) {

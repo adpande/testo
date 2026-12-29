@@ -540,7 +540,6 @@ func (s *Server) executeRun(ctx context.Context, cases []testcase.TestCase, grou
 	defer ctrl.Close()
 
 	run := runner.New(s.cfg, ctrl, ollamaClient)
-	var failedResults []runner.Result
 	var notifier *notify.GoogleChatNotifier
 	if s.cfg.Notifications.GoogleChat.IsEnabled() {
 		notifier = notify.NewGoogleChat(
@@ -557,10 +556,9 @@ func (s *Server) executeRun(ctx context.Context, cases []testcase.TestCase, grou
 		s.lastResults = append(s.lastResults, caseRep)
 		s.mu.Unlock()
 
-		if !res.Passed {
-			failedResults = append(failedResults, res)
-			if notifier != nil && s.cfg.Notifications.GoogleChat.NormalizedMode() == "per_test" {
-				if err := notifier.NotifyFailure(ctx, res, s.cfg.Ollama.Model, ctrl.Engine()); err != nil {
+		if notifier != nil && s.cfg.Notifications.GoogleChat.NormalizedMode() == "per_test" {
+			if !res.Passed || s.cfg.Notifications.GoogleChat.NormalizedOn() == "all" {
+				if err := notifier.NotifyResult(ctx, res, s.cfg.Ollama.Model, ctrl.Engine()); err != nil {
 					s.setRunError(fmt.Sprintf("Google Chat alert failed: %v", err))
 				}
 			}
@@ -588,7 +586,7 @@ func (s *Server) executeRun(ctx context.Context, cases []testcase.TestCase, grou
 		}
 		s.mu.Unlock()
 
-		if notifier != nil && s.cfg.Notifications.GoogleChat.NormalizedMode() == "summary" && len(failedResults) > 0 {
+		if notifier != nil && s.cfg.Notifications.GoogleChat.NormalizedMode() == "summary" && len(results) > 0 {
 			repPath := ""
 			for _, p := range written {
 				if strings.HasSuffix(p, "report.html") {
@@ -596,7 +594,8 @@ func (s *Server) executeRun(ctx context.Context, cases []testcase.TestCase, grou
 					break
 				}
 			}
-			if nErr := notifier.NotifySummary(ctx, failedResults, len(results), s.cfg.Ollama.Model, ctrl.Engine(), repPath); nErr != nil {
+			sendAll := s.cfg.Notifications.GoogleChat.NormalizedOn() == "all"
+			if nErr := notifier.NotifyRunSummary(ctx, results, sendAll, s.cfg.Ollama.Model, ctrl.Engine(), repPath); nErr != nil {
 				s.setRunError(fmt.Sprintf("Google Chat summary alert failed: %v", nErr))
 			}
 		}

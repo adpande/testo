@@ -63,6 +63,28 @@ func TestGoogleChatNotifyFailureAndSummary(t *testing.T) {
 	if !strings.Contains(received[1].Text, "1/3 test(s) failed") || !strings.Contains(received[1].Text, "reports/runs/1/report.html") {
 		t.Fatalf("unexpected summary message: %q", received[1].Text)
 	}
+
+	passRes := res
+	passRes.Passed = true
+	passRes.Reason = "All good"
+	if err := n.NotifyResult(context.Background(), passRes, "gemma4", "lightpanda"); err != nil {
+		t.Fatalf("NotifyResult pass failed: %v", err)
+	}
+	if !strings.Contains(received[2].Text, "*Testo Test Passed*") {
+		t.Fatalf("expected passed header, got %q", received[2].Text)
+	}
+	if err := n.NotifyRunSummary(context.Background(), []runner.Result{passRes}, true, "gemma4", "lightpanda", "reports/report.html"); err != nil {
+		t.Fatalf("NotifyRunSummary sendAll failed: %v", err)
+	}
+	if !strings.Contains(received[3].Text, "1/1 test(s) passed") {
+		t.Fatalf("unexpected passed summary: %q", received[3].Text)
+	}
+	if err := n.NotifyRunSummary(context.Background(), []runner.Result{passRes}, false, "gemma4", "lightpanda", "reports/report.html"); err != nil {
+		t.Fatalf("NotifyRunSummary failure-only failed: %v", err)
+	}
+	if len(received) != 4 {
+		t.Fatalf("expected no notification when sendAll=false and all passed, got %d", len(received))
+	}
 }
 
 func TestGoogleChatWebhookHTTPError(t *testing.T) {

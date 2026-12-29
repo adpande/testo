@@ -35,13 +35,23 @@ func NewGoogleChat(webhookURL string, timeout time.Duration) *GoogleChatNotifier
 
 // NotifyFailure sends a Google Chat webhook message for a single failed test case.
 func (g *GoogleChatNotifier) NotifyFailure(ctx context.Context, res runner.Result, model, browserEngine string) error {
+	return g.NotifyResult(ctx, res, model, browserEngine)
+}
+
+// NotifyResult sends a Google Chat webhook message for a single test execution (pass or fail).
+func (g *GoogleChatNotifier) NotifyResult(ctx context.Context, res runner.Result, model, browserEngine string) error {
 	label := res.TestCase.Name
 	if res.TestCase.HasOrder {
 		label = fmt.Sprintf("#%d %s", res.TestCase.Order, label)
 	}
 
+	header := "*Testo Test Failed*"
+	if res.Passed {
+		header = "*Testo Test Passed*"
+	}
+
 	var b strings.Builder
-	fmt.Fprintf(&b, "*Testo Test Failed*\n")
+	fmt.Fprintf(&b, "%s\n", header)
 	fmt.Fprintf(&b, "• *Test:* %s\n", label)
 	fmt.Fprintf(&b, "• *Group:* %s\n", testcase.GroupLabel(res.TestCase.Group))
 	fmt.Fprintf(&b, "• *File:* `%s`\n", res.TestCase.FilePath)
@@ -54,6 +64,34 @@ func (g *GoogleChatNotifier) NotifyFailure(ctx context.Context, res runner.Resul
 		fmt.Fprintf(&b, "• *Reason:* %s", strings.TrimSpace(res.Reason))
 	}
 	return g.send(ctx, b.String())
+}
+
+// NotifyRunSummary sends a single Google Chat digest for a completed run.
+// When sendAll is false, nothing is sent if every test passed.
+func (g *GoogleChatNotifier) NotifyRunSummary(ctx context.Context, results []runner.Result, sendAll bool, model, browserEngine, reportPath string) error {
+	var failed []runner.Result
+	passed := 0
+	for _, r := range results {
+		if r.Passed {
+			passed++
+		} else {
+			failed = append(failed, r)
+		}
+	}
+	if len(failed) == 0 && !sendAll {
+		return nil
+	}
+	if len(failed) > 0 {
+		return g.NotifySummary(ctx, failed, len(results), model, browserEngine, reportPath)
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "*Testo Run Passed: %d/%d test(s) passed*\n", passed, len(results))
+	fmt.Fprintf(&b, "• *Model / Browser:* %s / %s\n", model, browserEngine)
+	if strings.TrimSpace(reportPath) != "" {
+		fmt.Fprintf(&b, "• *Report:* `%s`\n", reportPath)
+	}
+	return g.send(ctx, strings.TrimSpace(b.String()))
 }
 
 // NotifySummary sends a single Google Chat message listing all failed test cases from a run.

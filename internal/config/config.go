@@ -110,7 +110,20 @@ type GoogleChatConfig struct {
 	Enabled        *bool  `yaml:"enabled"`
 	WebhookURL     string `yaml:"webhook_url"`
 	Mode           string `yaml:"mode"`
+	On             string `yaml:"on"`
 	TimeoutSeconds int    `yaml:"timeout_seconds"`
+}
+
+// NormalizedOn returns "failure" (default) or "all".
+func (g GoogleChatConfig) NormalizedOn() string {
+	switch strings.ToLower(strings.TrimSpace(g.On)) {
+	case "", "failure", "failures", "fail", "on_failure":
+		return "failure"
+	case "all", "always", "both":
+		return "all"
+	default:
+		return strings.ToLower(strings.TrimSpace(g.On))
+	}
 }
 
 // IsEnabled reports whether Google Chat failure notifications should be sent.
@@ -139,6 +152,10 @@ func (g GoogleChatConfig) Validate() error {
 	mode := g.NormalizedMode()
 	if mode != "per_test" && mode != "summary" {
 		return fmt.Errorf("unsupported notifications.google_chat.mode %q (supported: per_test, summary)", g.Mode)
+	}
+	on := g.NormalizedOn()
+	if on != "failure" && on != "all" {
+		return fmt.Errorf("unsupported notifications.google_chat.on %q (supported: failure, all)", g.On)
 	}
 	if !g.IsEnabled() {
 		return nil
@@ -310,6 +327,7 @@ func Default() Config {
 		Notifications: NotificationsConfig{
 			GoogleChat: GoogleChatConfig{
 				Mode:           "per_test",
+				On:             "failure",
 				TimeoutSeconds: 10,
 			},
 		},
@@ -388,6 +406,7 @@ func (c *Config) applyDefaults() {
 		c.Server.Addr = d.Server.Addr
 	}
 	c.Notifications.GoogleChat.Mode = c.Notifications.GoogleChat.NormalizedMode()
+	c.Notifications.GoogleChat.On = c.Notifications.GoogleChat.NormalizedOn()
 	if c.Notifications.GoogleChat.TimeoutSeconds <= 0 {
 		c.Notifications.GoogleChat.TimeoutSeconds = d.Notifications.GoogleChat.TimeoutSeconds
 	}

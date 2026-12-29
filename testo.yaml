@@ -77,8 +77,10 @@ notifications:
     webhook_url: ""
     # Auto-enabled when webhook_url is set unless explicitly false.
     # enabled: false
-    # "per_test" posts immediately on each failed test; "summary" posts once per run with all failures.
+    # "per_test" posts immediately; "summary" posts once per run.
     mode: "per_test"
+    # "failure" (default: only failed tests) or "all" (every execution, pass or fail).
+    on: "failure"
     timeout_seconds: 10
 
 visual:

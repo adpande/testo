@@ -86,7 +86,8 @@ Common flags:
   --cdp-url <url>              Override CDP WebSocket/HTTP URL
   --browser-path <path>        Override browser binary executable path
   --group <name>               Filter test cases by subfolder group (supports nested groups, e.g. checkout/payments)
-  --google-chat-webhook <url>  Google Chat incoming webhook URL for failure alerts (or set TESTO_GOOGLE_CHAT_WEBHOOK)
+  --google-chat-webhook <url>  Google Chat incoming webhook URL (or set TESTO_GOOGLE_CHAT_WEBHOOK)
+  --google-chat-on <event>     When to notify Google Chat: failure (default) or all
   --git-repo <url>             Override git.repo_url for test cases (or set TESTO_GIT_REPO)
   --git-branch <name>          Override git.branch for test cases
 `)
@@ -102,6 +103,7 @@ type commonFlags struct {
 	browserPath       string
 	group             string
 	googleChatWebhook string
+	googleChatOn      string
 	gitRepo           string
 	gitBranch         string
 }
@@ -115,7 +117,8 @@ func registerCommonFlags(fs *flag.FlagSet) *commonFlags {
 	fs.StringVar(&cf.cdpURL, "cdp-url", "", "Override CDP WebSocket/HTTP URL")
 	fs.StringVar(&cf.browserPath, "browser-path", "", "Override browser binary executable path")
 	fs.StringVar(&cf.group, "group", "", "Filter test cases by subfolder group")
-	fs.StringVar(&cf.googleChatWebhook, "google-chat-webhook", "", "Google Chat incoming webhook URL for failure alerts")
+	fs.StringVar(&cf.googleChatWebhook, "google-chat-webhook", "", "Google Chat incoming webhook URL for alerts")
+	fs.StringVar(&cf.googleChatOn, "google-chat-on", "", "When to send Google Chat alerts: failure (default) or all")
 	fs.StringVar(&cf.gitRepo, "git-repo", "", "Override git.repo_url for test cases")
 	fs.StringVar(&cf.gitBranch, "git-branch", "", "Override git.branch for test cases")
 	return cf
@@ -152,6 +155,10 @@ func loadConfig(fs *flag.FlagSet, cf *commonFlags) (config.Config, error) {
 	if cf.googleChatWebhook != "" {
 		cfg.Notifications.GoogleChat.WebhookURL = cf.googleChatWebhook
 	}
+	if cf.googleChatOn != "" {
+		cfg.Notifications.GoogleChat.On = cf.googleChatOn
+	}
+	cfg.Notifications.GoogleChat.On = cfg.Notifications.GoogleChat.NormalizedOn()
 	if envRepo := os.Getenv("TESTO_GIT_REPO"); envRepo != "" && cf.gitRepo == "" {
 		cf.gitRepo = envRepo
 	}
@@ -330,7 +337,6 @@ func cmdRun(args []string) error {
 		}
 	}
 
-	var failedResults []runner.Result
 	lastGroup := "__init__"
 	var notifier *notify.GoogleChatNotifier
 	if cfg.Notifications.GoogleChat.IsEnabled() {
@@ -354,10 +360,9 @@ func cmdRun(args []string) error {
 			lastGroup = ""
 		}
 		report.PrintResult(os.Stdout, res, verbose)
-		if !res.Passed {
-			failedResults = append(failedResults, res)
-			if notifier != nil && cfg.Notifications.GoogleChat.NormalizedMode() == "per_test" {
-				if err := notifier.NotifyFailure(ctx, res, cfg.Ollama.Model, ctrl.Engine()); err != nil {
+		if notifier != nil && cfg.Notifications.GoogleChat.NormalizedMode() == "per_test" {
+			if !res.Passed || cfg.Notifications.GoogleChat.NormalizedOn() == "all" {
+				if err := notifier.NotifyResult(ctx, res, cfg.Ollama.Model, ctrl.Engine()); err != nil {
 					fmt.Fprintf(os.Stderr, "Warning: failed to send Google Chat notification: %v\n", err)
 				}
 			}
@@ -379,7 +384,7 @@ func cmdRun(args []string) error {
 	} else if len(written) > 0 {
 		fmt.Printf("Reports saved: %s\n", strings.Join(written, ", "))
 	}
-	if notifier != nil && cfg.Notifications.GoogleChat.NormalizedMode() == "summary" && len(failedResults) > 0 {
+	if notifier != nil && cfg.Notifications.GoogleChat.NormalizedMode() == "summary" && len(results) > 0 {
 		repPath := ""
 		for _, p := range written {
 			if strings.HasSuffix(p, "report.html") {
@@ -387,7 +392,8 @@ func cmdRun(args []string) error {
 				break
 			}
 		}
-		if err := notifier.NotifySummary(ctx, failedResults, len(results), cfg.Ollama.Model, ctrl.Engine(), repPath); err != nil {
+		sendAll := cfg.Notifications.GoogleChat.NormalizedOn() == "all"
+		if err := notifier.NotifyRunSummary(ctx, results, sendAll, cfg.Ollama.Model, ctrl.Engine(), repPath); err != nil {
 			fmt.Fprintf(os.Stderr, "Warning: failed to send Google Chat summary notification: %v\n", err)
 		}
 	}
@@ -489,7 +495,7 @@ func cmdServe(args []string) error {
 	if err := cfg.Git.Validate(); err != nil {
 		return err
 	}
-	fmt.Printf("Google Chat alerts: %v (mode: %s)\n", cfg.Notifications.GoogleChat.IsEnabled(), cfg.Notifications.GoogleChat.NormalizedMode())
+	fmt.Printf("Google Chat alerts: %v (mode: %s, on: %s)\n", cfg.Notifications.GoogleChat.IsEnabled(), cfg.Notifications.GoogleChat.NormalizedMode(), cfg.Notifications.GoogleChat.NormalizedOn())
 	if cfg.Git.IsEnabled() {
 		fmt.Printf("Git repo: %s (branch: %s, subdir: %s, auto_sync: %v)\n", cfg.Git.RepoURL, cfg.Git.Branch, cfg.Git.Subdir, cfg.Git.ShouldAutoSync())
 	} else {
@@ -653,7 +659,7 @@ func cmdCheck(args []string) error {
 	if err := cfg.Git.Validate(); err != nil {
 		return err
 	}
-	fmt.Printf("Google Chat alerts: %v (mode: %s)\n", cfg.Notifications.GoogleChat.IsEnabled(), cfg.Notifications.GoogleChat.NormalizedMode())
+	fmt.Printf("Google Chat alerts: %v (mode: %s, on: %s)\n", cfg.Notifications.GoogleChat.IsEnabled(), cfg.Notifications.GoogleChat.NormalizedMode(), cfg.Notifications.GoogleChat.NormalizedOn())
 	if cfg.Git.IsEnabled() {
 		fmt.Printf("Git repo: %s (branch: %s, subdir: %s, auto_sync: %v)\n", cfg.Git.RepoURL, cfg.Git.Branch, cfg.Git.Subdir, cfg.Git.ShouldAutoSync())
 	} else {
@@ -775,8 +781,10 @@ notifications:
     webhook_url: ""
     # Auto-enabled when webhook_url is set unless explicitly false.
     # enabled: false
-    # "per_test" posts on each failed test; "summary" posts once per run with all failures.
+    # "per_test" posts on each test; "summary" posts once per run.
     mode: "per_test"
+    # "failure" (default: only failed tests) or "all" (every execution, pass or fail).
+    on: "failure"
     timeout_seconds: 10
 
 visual:
