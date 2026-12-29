@@ -586,3 +586,11 @@ The workflow runs `go vet ./...` and `go test -race ./...`, creates and pushes t
   Install Lightpanda (`brew install lightpanda-io/browser/lightpanda`), set `browser.executable_path`, start it manually, or switch to `--browser chromium`.
 - **Site relies on complex rendering or needs failure screenshots**
   Run with `--browser chromium` (or `chrome-headless-shell`) and set `browser.screenshot_dir: "screenshots"` in `testo.yaml`.
+
+---
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
+
+*(Note: Lightpanda is licensed separately under AGPL-3.0; Testo does not bundle the Lightpanda binary and only connects to it over CDP when installed separately.)*

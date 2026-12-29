@@ -144,13 +144,13 @@ jobs:
               go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
               -o "${STAGE}/${BIN_NAME}" ./cmd/testo
 
-            cp README.md TEST_CASE_GUIDE.md testo.yaml "${STAGE}/"
+            cp LICENSE README.md TEST_CASE_GUIDE.md testo.yaml "${STAGE}/"
 
             ARCHIVE="testo_${VERSION}_${GOOS}_${GOARCH}"
             if [ "${GOOS}" = "windows" ]; then
-              (cd "${STAGE}" && zip -q "../${ARCHIVE}.zip" "${BIN_NAME}" README.md TEST_CASE_GUIDE.md testo.yaml)
+              (cd "${STAGE}" && zip -q "../${ARCHIVE}.zip" "${BIN_NAME}" LICENSE README.md TEST_CASE_GUIDE.md testo.yaml)
             else
-              tar -C "${STAGE}" -czf "dist/${ARCHIVE}.tar.gz" "${BIN_NAME}" README.md TEST_CASE_GUIDE.md testo.yaml
+              tar -C "${STAGE}" -czf "dist/${ARCHIVE}.tar.gz" "${BIN_NAME}" LICENSE README.md TEST_CASE_GUIDE.md testo.yaml
             fi
 
             rm -rf "${STAGE}"
