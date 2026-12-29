@@ -313,16 +313,18 @@
       </div>
       <div class="split-2">
         <div class="card">
-          <h3>1. Install &amp; Build</h3>
+          <h3>1. Download from Releases</h3>
           <div class="code-block">
             <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
-            <pre>brew install lightpanda-io/browser/lightpanda
+            <pre># 1. Install Lightpanda &amp; pull an Ollama model
+brew install lightpanda-io/browser/lightpanda
 ollama pull gemma4
 
-git clone https://github.com/adpande/testo.git
-cd testo
-go build -o bin/testo ./cmd/testo
-./bin/testo check</pre>
+# 2. Download the archive for your OS from GitHub Releases
+#    https://github.com/adpande/testo/releases/latest
+tar -xzf testo_*.tar.gz
+chmod +x testo
+./testo check</pre>
           </div>
         </div>
         <div class="card">
@@ -330,10 +332,10 @@ go build -o bin/testo ./cmd/testo
           <div class="code-block">
             <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
             <pre># Run all suites with 3 parallel workers
-./bin/testo run --concurrency 3 --verbose
+./testo run --concurrency 3 --verbose
 
 # Or launch the interactive dashboard &amp; scheduler
-./bin/testo serve --auth-user admin --auth-pass change-me
+./testo serve --auth-user admin --auth-pass change-me
 # Open http://127.0.0.1:8080</pre>
           </div>
         </div>

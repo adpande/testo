@@ -72,28 +72,33 @@
       <p>Everything you need to install, configure, write Markdown tests, run suites in parallel, inspect visual diffs, schedule runs, and ship releases with <strong>Testo</strong>.</p>
 
       <h2 id="quickstart">Quick Start</h2>
-      <p>Prerequisites: <strong>Ollama</strong> running locally (default <code>http://localhost:11434</code>), <strong>Lightpanda</strong> (or Chromium), and <strong>Go 1.22+</strong> if building from source.</p>
+      <p>Prerequisites: <strong>Ollama</strong> running locally (default <code>http://localhost:11434</code>) and <strong>Lightpanda</strong> (or Chromium).</p>
       <div class="code-block">
         <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
-        <pre># Install Lightpanda via Homebrew
+        <pre># 1. Install Lightpanda via Homebrew
 brew install lightpanda-io/browser/lightpanda
 
-# Start Ollama and pull your model
+# 2. Start Ollama and pull your model
 ollama serve
 ollama pull gemma4
 
-# Build Testo from source (or download a prebuilt binary from GitHub Releases)
-git clone https://github.com/adpande/testo.git
-cd testo
-go mod tidy
-go test ./...
-go build -o bin/testo ./cmd/testo
+# 3. Download the latest archive for your OS &amp; architecture from:
+#    https://github.com/adpande/testo/releases/latest
+#
+#    Linux / macOS:
+tar -xzf testo_*.tar.gz
+chmod +x testo
+#    Windows: extract testo_*_windows_*.zip and run testo.exe
 
-# Verify setup, list tests, and execute
-./bin/testo check
-./bin/testo list
-./bin/testo run --verbose</pre>
+# 4. Verify setup, list tests, and start Testo
+./testo check
+./testo list
+./testo run --verbose
+
+# Or start the interactive web dashboard &amp; scheduler
+./testo serve</pre>
       </div>
+      <p class="muted" style="font-size:0.88rem">Each release archive includes the <code>testo</code> binary, <code>testo.yaml</code>, <code>README.md</code>, <code>TEST_CASE_GUIDE.md</code>, and <code>LICENSE</code>. (Contributors who want to build from source need Go 1.22+.)</p>
 
       <h2 id="cli">CLI Commands &amp; Flags</h2>
       <div class="table-wrap">

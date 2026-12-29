@@ -90,46 +90,48 @@ flowchart LR
 
 ## Quick Start
 
-1. **Start Ollama and pull your model:**
+1. **Install Lightpanda and pull an Ollama model:**
    ```bash
+   brew install lightpanda-io/browser/lightpanda
    ollama serve
    ollama pull gemma4
    ```
 
-2. **Build and run tests (or download a release binary):**
+2. **Download the latest release binary:**
+   Grab the archive for your OS and architecture (Linux, macOS, or Windows — `amd64`/`arm64`) from **[GitHub Releases](https://github.com/adpande/testo/releases/latest)** and extract it. Each archive includes `testo` (or `testo.exe`), `testo.yaml`, `README.md`, `TEST_CASE_GUIDE.md`, and `LICENSE`.
+
    ```bash
-   go mod tidy
-   go test ./...
-   go build -o bin/testo ./cmd/testo
+   # Linux / macOS
+   tar -xzf testo_*.tar.gz
+   chmod +x testo
    ```
-   *(Or run directly without building: `go run ./cmd/testo <command>`.)*
 
 3. **Verify connectivity & configuration:**
    ```bash
-   ./bin/testo check
+   ./testo check
    ```
 
 4. **List discovered test cases (with groups and numeric order):**
    ```bash
-   ./bin/testo list
+   ./testo list
    ```
 
 5. **Run tests from the CLI:**
    ```bash
    # Run everything (default: Lightpanda + shared group sessions + saved reports)
-   ./bin/testo run --verbose
+   ./testo run --verbose
 
    # Run one file or one group
-   ./bin/testo run testcases/example.md --verbose
-   ./bin/testo run --group 1_auth --verbose
+   ./testo run testcases/example.md --verbose
+   ./testo run --group 1_auth --verbose
 
    # Run across 3 parallel workers
-   ./bin/testo run --concurrency 3 --verbose
+   ./testo run --concurrency 3 --verbose
    ```
 
 6. **Launch the web dashboard & scheduler:**
    ```bash
-   ./bin/testo serve
+   ./testo serve
    # Open http://127.0.0.1:8080
    ```
 
