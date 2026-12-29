@@ -1,0 +1,91 @@
+# Testo configuration file
+# All values can also be overridden via CLI flags.
+
+ollama:
+  url: "http://localhost:11434"
+  model: "gemma4"
+  timeout_seconds: 120
+  temperature: 0.0
+
+testcases_dir: "testcases"
+
+git:
+  # Optional Git repository URL containing Markdown test cases (or set TESTO_GIT_REPO).
+  # Example: "https://github.com/org/my-testcases.git"
+  repo_url: ""
+  # Optional branch, tag, or commit ref to checkout.
+  branch: ""
+  # Optional subdirectory inside the repository containing test cases.
+  subdir: ""
+  # Automatically clone/pull before run, list, and serve (default true when repo_url is set).
+  auto_sync: true
+  # Shallow clone depth (0 performs a full clone).
+  depth: 1
+
+browser:
+  # Supported engines: lightpanda (default), chromium, chrome-headless-shell, obscura, moli, cdp
+  engine: "lightpanda"
+  headless: true
+  # Optional WebSocket/HTTP CDP endpoint (required for `cdp`; optional for lightpanda, obscura, moli).
+  # Example: "ws://127.0.0.1:9222"
+  cdp_url: ""
+  # Optional path to a browser binary (Chrome, Chromium, chrome-headless-shell, lightpanda, etc.).
+  # Leave empty to auto-detect in PATH (or let go-rod manage Chromium).
+  executable_path: ""
+  # Optional extra CLI flags passed when launching a local browser binary.
+  args: []
+  # Skip pixel-layout checks (getBoundingClientRect) and screenshots for layoutless engines.
+  # Automatically enabled for lightpanda, obscura, and moli when omitted.
+  # layoutless: false
+  viewport_width: 1280
+  viewport_height: 800
+  step_timeout_seconds: 15
+  # Directory to save PNG screenshots on test failure (ignored on layoutless engines like lightpanda).
+  screenshot_dir: "reports/screenshots"
+
+runner:
+  # Optional default base URL used if a test case omits `url` in frontmatter.
+  base_url: ""
+  max_steps: 15
+  wait_after_action_ms: 500
+  # Share one browser session (cookies, storage, current page) across tests in each group.
+  # Override per group with `group.yaml` (`shared_session: false`) or per test (`session: false`).
+  shared_group_session: true
+  # Number of parallel workers across independent groups and isolated tests (1 = sequential).
+  concurrency: 1
+
+report:
+  # Directory where per-run HTML/JSON reports and latest summaries are always saved.
+  dir: "reports"
+  # Persist every run in history.json for trend graphs and run archive browsing.
+  history: true
+  formats:
+    - "html"
+    - "json"
+
+server:
+  addr: "127.0.0.1:8080"
+  auth:
+    # Set enabled: true with username/password (or use --auth-user/--auth-pass or TESTO_AUTH_USER/TESTO_AUTH_PASS).
+    enabled: false
+    username: ""
+    password: ""
+
+notifications:
+  google_chat:
+    # Optional Google Chat incoming webhook URL (or set TESTO_GOOGLE_CHAT_WEBHOOK).
+    webhook_url: ""
+    # Auto-enabled when webhook_url is set unless explicitly false.
+    # enabled: false
+    # "per_test" posts immediately on each failed test; "summary" posts once per run with all failures.
+    mode: "per_test"
+    timeout_seconds: 10
+
+visual:
+  # Enable PNG visual regression diffing (requires a rendering browser like chromium).
+  enabled: false
+  baseline_dir: "baselines"
+  diff_dir: "reports/diffs"
+  # Allowed changed pixel ratio (0.01 = 1%).
+  threshold: 0.01
+  update_baselines: false

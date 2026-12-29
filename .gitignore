@@ -1,0 +1,31 @@
+# Binaries & Go build artifacts
+bin/
+testo
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Testo outputs & archives
+reports/
+screenshots/
+*.log
+
+# Local secrets & overrides
+.env
+.env.*
+testo.local.yaml
+.testo-git-repo/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
