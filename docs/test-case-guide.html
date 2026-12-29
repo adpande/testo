@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test Case Writing Guide — Testo</title>
+  <meta name="description" content="Complete guide to writing, grouping, ordering, and debugging plain-English Markdown test cases for Testo with local Ollama and Lightpanda or Chromium." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad3" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#logoGrad3)" />
+          <path d="M9.5 16.5l4.2 4.2L22.8 11.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Testo</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="docs.html">Docs</a>
+        <a href="test-case-guide.html" class="active">Test Case Guide</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme">☀</button>
+        <a class="btn sm" href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container docs-layout">
+    <aside class="sidebar" aria-label="Test Case Guide navigation">
+      <input class="sidebar-search" id="docs-search" type="search" placeholder="Filter guide..." />
+
+      <div class="side-group">Test Case Guide</div>
+      <a href="#anatomy">1. Anatomy of a Test Case</a>
+      <a href="#frontmatter">Frontmatter Reference</a>
+      <a href="#group-config">Group Config (group.yaml)</a>
+      <a href="#ordering">2. Grouping &amp; Ordering</a>
+      <a href="#actions">3. Supported Actions</a>
+      <a href="#examples">4. Examples</a>
+      <a href="#best-practices">5. Ollama Best Practices</a>
+      <a href="#engines">6. Lightpanda vs Chromium</a>
+      <a href="#debugging">7. Running &amp; Debugging</a>
+
+      <div class="side-group">Related</div>
+      <a href="docs.html">Full Documentation</a>
+      <a href="docs.html#ai-skill">AI Skill (Claude / ChatGPT)</a>
+    </aside>
+
+    <article class="doc-content">
+      <h1>Test Case Writing Guide</h1>
+      <p>Learn how to write, organize, order, isolate, and debug plain-English Markdown test cases in <strong>Testo</strong> so local Ollama models execute them reliably.</p>
+
+      <div class="callout">
+        <strong>Tip:</strong> Want Claude or ChatGPT to write these for you? Install the portable <a href="https://github.com/adpande/testo/blob/main/skills/testo-test-author/SKILL.md" target="_blank" rel="noopener"><code>skills/testo-test-author/SKILL.md</code></a> skill.
+      </div>
+      <div class="callout">
+        <strong>Important:</strong> Testo treats every <code>*.md</code> file inside <code>testcases/</code> as an executable test case. Keep documentation files outside <code>testcases/</code>.
+      </div>
+
+      <h2 id="anatomy">1. Anatomy of a Test Case</h2>
+      <p>Every test case is a single <code>.md</code> file with <strong>optional YAML frontmatter</strong> followed by numbered plain-English steps and clear expected outcomes under <code>## Expected</code>:</p>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/1_auth/1_login.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Valid Login
+url: https://your-app.local/login
+order: 1
+max_steps: 10
+---
+1. Enter `demo@example.com` into the email field.
+2. Enter `secret123` into the password field.
+3. Click the "Sign in" button.
+
+## Expected
+- The page navigates to the dashboard.
+- A "Welcome" heading or user menu is visible.</pre>
+      </div>
+      <p>Frontmatter is completely optional. Without it, Testo treats the full file body as instructions, derives the test name from the filename, and uses <code>runner.base_url</code> and <code>runner.max_steps</code> from <code>testo.yaml</code>.</p>
+
+      <h2 id="frontmatter">Frontmatter Reference</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code></td><td>string</td><td>No</td><td>Display name in CLI, reports, and dashboard. Defaults to filename without <code>.md</code> or numeric prefix.</td></tr>
+            <tr><td><code>url</code></td><td>string</td><td>No</td><td>Starting URL (full URL, or relative path like <code>/login</code> joined with <code>runner.base_url</code>).</td></tr>
+            <tr><td><code>order</code></td><td>integer</td><td>No</td><td>Explicit numeric execution index; overrides a filename prefix like <code>1_</code>.</td></tr>
+            <tr><td><code>max_steps</code></td><td>integer</td><td>No</td><td>Step limit for this test case only (falls back to <code>runner.max_steps</code>).</td></tr>
+            <tr><td><code>session</code></td><td>boolean</td><td>No</td><td><code>false</code> runs in a fresh isolated session; <code>true</code> forces sharing the group session.</td></tr>
+            <tr><td><code>parallel</code></td><td>boolean</td><td>No</td><td><code>false</code> executes exclusively with no other unit running concurrently.</td></tr>
+            <tr><td><code>visual</code></td><td>boolean</td><td>No</td><td>Enable or disable PNG visual regression diffing for this test.</td></tr>
+            <tr><td><code>visual_threshold</code></td><td>number</td><td>No</td><td>Allowed changed pixel ratio for this test (e.g. <code>0.02</code> = 2%).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="group-config">Group Browser Sessions &amp; Parallelism (<code>group.yaml</code>)</h2>
+      <p>By default (<code>runner.shared_group_session: true</code>), tests in the same group share <strong>one browser session</strong> (cookies, <code>localStorage</code>, and current page) so <code>2_profile.md</code> stays logged in after <code>1_login.md</code>. Switching groups starts a fresh isolated context (incognito on Chromium).</p>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/2_isolated/group.yaml</span><button class="copy-btn">Copy</button></div>
+        <pre>shared_session: false
+parallel: false</pre>
+      </div>
+      <p><strong>Precedence:</strong> test case frontmatter (<code>session</code> / <code>parallel</code>) → folder <code>group.yaml</code> (<code>shared_session</code> / <code>parallel</code>) → global <code>runner.*</code> / CLI flags (<code>--shared-session</code>, <code>--concurrency</code>).</p>
+
+      <h2 id="ordering">2. Grouping &amp; Execution Order</h2>
+      <p>Prefix folder names and filenames with a number followed by <code>_</code> or <code>-</code> (e.g. <code>1_</code>, <code>2_</code>, <code>10_</code>) so execution order sorts numerically:</p>
+      <div class="code-block">
+        <div class="code-header"><span>directory layout</span><button class="copy-btn">Copy</button></div>
+        <pre>testcases/
+├── example.md                    # group: (root)
+├── 1_auth/
+│   ├── 1_login.md                # group: 1_auth, order: #1
+│   ├── 2_invalid_login.md        # group: 1_auth, order: #2
+│   └── 10_logout.md              # group: 1_auth, order: #10
+└── 2_checkout/
+    ├── 1_add_to_cart.md          # group: 2_checkout, order: #1
+    └── payments/
+        └── 1_card_payment.md     # group: 2_checkout/payments, order: #1</pre>
+      </div>
+      <ul>
+        <li>Numeric prefixes sort numerically (<code>1</code> → <code>2</code> → <code>10</code>, never <code>1</code> → <code>10</code> → <code>2</code>).</li>
+        <li>Unindexed files/folders run after indexed ones in alphabetical order.</li>
+        <li>Hidden subdirectories (starting with <code>.</code>) are skipped.</li>
+        <li>Test IDs use relative paths (e.g. <code>1_auth/1_login</code>), so different groups can share filenames safely.</li>
+      </ul>
+
+      <h2 id="actions">3. Supported Browser Actions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Recommended Phrasing</th></tr></thead>
+          <tbody>
+            <tr><td><code>navigate</code></td><td><code>Open https://example.com/pricing.</code></td></tr>
+            <tr><td><code>click</code></td><td><code>Click the "Sign in" button.</code> / <code>Click the "Learn more" link.</code></td></tr>
+            <tr><td><code>type</code></td><td><code>Enter "demo@example.com" into the "Email" input.</code></td></tr>
+            <tr><td><code>press</code></td><td><code>Press Enter.</code> <em>(Supported: <code>enter</code>, <code>tab</code>, <code>escape</code>, <code>backspace</code>.)</em></td></tr>
+            <tr><td><code>wait</code></td><td><code>Wait 1 second for the search results to load.</code></td></tr>
+            <tr><td><code>assert_pass</code> / <code>assert_fail</code></td><td>Describe concrete checks under <code>## Expected</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="examples">4. Examples</h2>
+
+      <h3>A. Simple Smoke Test</h3>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/example.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Example Domain Smoke Test
+url: https://example.com
+order: 1
+max_steps: 5
+---
+1. Open the page at `https://example.com`.
+2. Read the main heading and body content.
+3. Confirm there is a link to learn more information.
+
+## Expected
+- The page title or main heading contains "Example Domain".
+- The page includes a visible link for more information (e.g. "Learn more" or "More information...").</pre>
+      </div>
+
+      <h3>B. Negative / Validation Test (Isolated Session)</h3>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/1_auth/2_invalid_login.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Invalid Password Shows Error
+url: https://your-app.local/login
+order: 2
+session: false
+max_steps: 8
+---
+1. Enter `demo@example.com` into the email field.
+2. Enter `wrong-password` into the password field.
+3. Click the "Sign in" button.
+
+## Expected
+- The user remains on the login page.
+- An error message like "Invalid email or password" is visible.</pre>
+      </div>
+
+      <h3>C. Search Flow Using <code>Enter</code></h3>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/2_catalog/1_search.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Catalog Search
+url: https://your-app.local/
+order: 1
+max_steps: 8
+---
+1. Type `wireless mouse` into the search box.
+2. Press Enter to submit the search.
+3. Wait for results to appear.
+
+## Expected
+- Search results are displayed on the page.
+- At least one visible item mentions "mouse".</pre>
+      </div>
+
+      <h3>D. Shared Base URL (No <code>url</code> in Frontmatter)</h3>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/3_marketing/3_pricing.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Pricing Page Loads
+order: 3
+---
+1. Click the "Pricing" link in the navigation bar.
+
+## Expected
+- The URL or heading shows the Pricing page.
+- Monthly and Annual plans are visible.</pre>
+      </div>
+
+      <h3>E. Continuation Step Reusing Group Session</h3>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/1_auth/2_profile.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Profile Page Shows Signed-In User
+order: 2
+max_steps: 6
+---
+1. Click the "Profile" link in the navigation menu.
+
+## Expected
+- The user's profile page opens without redirecting to login.
+- The signed-in email `demo@example.com` is visible.</pre>
+      </div>
+
+      <h3>F. Using Environment Variables (<code>.env</code>)</h3>
+      <div class="code-block">
+        <div class="code-header"><span>.env</span><button class="copy-btn">Copy</button></div>
+        <pre>APP_URL=https://staging.example.com
+TEST_EMAIL=qa@example.com
+TEST_PASSWORD=secret</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/1_auth/1_login.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Login With Env Vars
+url: /login
+order: 1
+---
+1. Enter `{{env.TEST_EMAIL}}` into the email field.
+2. Enter `{{env.TEST_PASSWORD}}` into the password field.
+3. Click the "Sign in" button.
+
+## Expected
+- Navigates to `{{base_url}}/dashboard`.</pre>
+      </div>
+
+      <h2 id="best-practices">5. Best Practices for Local Ollama Models</h2>
+      <ol>
+        <li><strong>Quote exact labels and text.</strong> Write <code>Click the "Create Account" button</code> instead of <code>Create an account</code>.</li>
+        <li><strong>Use one clear user flow per <code>.md</code> file.</strong> Split large journeys into ordered files (<code>1_signup.md</code>, <code>2_create_project.md</code>, <code>3_delete_project.md</code>).</li>
+        <li><strong>Make <code>## Expected</code> DOM/text-verifiable.</strong> Local models read URL, title, interactive elements, and visible text—not pixel alignment.</li>
+        <li><strong>Set realistic <code>max_steps</code>.</strong> Smoke tests: <code>5</code>; simple forms: <code>8–10</code>; multi-page flows: <code>15–20</code>.</li>
+        <li><strong>Keep secrets in <code>.env</code>.</strong> Reference credentials with <code>{{env.VAR_NAME}}</code> instead of committing real passwords.</li>
+      </ol>
+
+      <h2 id="engines">6. Lightpanda (Default) vs. Chromium</h2>
+      <p>Testo defaults to <strong>Lightpanda</strong> (layoutless) for speed and low memory usage. It excels at DOM navigation, forms, links, and text checks, but skips visual rendering and screenshots.</p>
+      <p>Switch to Chromium whenever a test needs full CSS layout, visible debugging (<code>--headless=false</code>), failure screenshots, or <code>visual: true</code> regression diffs:</p>
+      <div class="code-block">
+        <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+        <pre>./testo run testcases/1_auth/1_login.md --browser chromium --verbose</pre>
+      </div>
+
+      <h2 id="debugging">7. Running, Inspecting &amp; Debugging</h2>
+      <div class="code-block">
+        <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+        <pre># List all discovered test cases with groups and execution order
+./testo list
+
+# Run all test cases (saves timestamped archive under reports/runs/&lt;timestamp&gt;/)
+./testo run --verbose
+
+# Run one group (includes nested subgroups)
+./testo run --group 1_auth --verbose
+
+# Force fresh isolated session for every test
+./testo run --shared-session=false --verbose
+
+# Launch the web dashboard for multi-select checkboxes,
+# per-test pass/fail history, and saved reports
+./testo serve</pre>
+      </div>
+      <p><strong>Debugging tip:</strong> Always pass <code>--verbose</code> in the CLI (or inspect the <strong>Run Results</strong> tab in <code>testo serve</code>) to view every step's LLM <code>thought</code>, <code>action</code>, <code>target_id</code>, and element error.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 adpande · <a href="https://github.com/adpande/testo/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a></div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="docs.html">Docs</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

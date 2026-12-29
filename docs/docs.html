@@ -29,6 +29,7 @@
       <nav class="nav-links" id="nav-links">
         <a href="index.html">Home</a>
         <a href="docs.html" class="active">Docs</a>
+        <a href="test-case-guide.html">Test Case Guide</a>
         <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
       </nav>
 
@@ -51,6 +52,7 @@
 
       <div class="side-group">Authoring Tests</div>
       <a href="#writing-tests">Markdown Test Cases</a>
+      <a href="#ai-skill">AI Skill (Claude / ChatGPT)</a>
       <a href="#sessions">Sessions &amp; Parallelism</a>
       <a href="#engines">Browser Engines</a>
 
@@ -229,6 +231,7 @@ visual:
       </div>
 
       <h2 id="writing-tests">Markdown Test Cases</h2>
+      <p>For the full step-by-step guide with copy-paste templates, ordering rules, <code>.env</code> examples, and Ollama best practices, see the <a href="test-case-guide.html"><strong>Test Case Writing Guide →</strong></a></p>
       <div class="callout">
         <strong>Note:</strong> Every <code>*.md</code> file inside <code>testcases/</code> is parsed as an executable test case. Keep documentation files outside <code>testcases/</code>.
       </div>
@@ -349,6 +352,26 @@ parallel: false</pre>
     timeout_seconds: 10</pre>
       </div>
       <p>You can also supply <code>TESTO_GOOGLE_CHAT_WEBHOOK</code> or <code>--google-chat-webhook</code> and <code>--google-chat-on all</code> at runtime.</p>
+
+      <h2 id="ai-skill">AI Skill for Claude &amp; ChatGPT</h2>
+      <p>Use the portable <a href="https://github.com/adpande/testo/blob/main/skills/testo-test-author/SKILL.md" target="_blank" rel="noopener"><code>skills/testo-test-author/SKILL.md</code></a> file to teach <strong>Claude</strong>, <strong>ChatGPT</strong>, <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> how to write valid, Ollama-friendly Testo test cases automatically.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Assistant / Tool</th><th>How to Install</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Claude Code</strong></td><td>Copy <code>skills/testo-test-author/</code> into <code>~/.claude/skills/</code> (global) or <code>.claude/skills/</code> (project).</td></tr>
+            <tr><td><strong>Antigravity</strong></td><td>Copy <code>skills/testo-test-author/</code> into <code>~/.gemini/antigravity/skills/</code> or <code>.agents/skills/</code>.</td></tr>
+            <tr><td><strong>Claude Desktop / Projects</strong></td><td>Upload <code>SKILL.md</code> as Project Knowledge or paste into Project Instructions.</td></tr>
+            <tr><td><strong>ChatGPT (Custom GPT / Projects)</strong></td><td>Upload <code>SKILL.md</code> under <strong>Knowledge</strong> or paste into <strong>Instructions</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span>Example Prompts</span><button class="copy-btn">Copy</button></div>
+        <pre>Write Testo test cases for signup, login, invalid login, and logout under testcases/1_auth/.
+Convert this Playwright spec into ordered Testo Markdown files using {{env.TEST_EMAIL}}.
+Review testcases/1_auth/1_login.md so it runs reliably with a local Ollama model.</pre>
+      </div>
 
       <h2 id="releases">GitHub Releases</h2>
       <p>Merging a PR/branch into <code>main</code> triggers <code>.github/workflows/release.yml</code> to run <code>go vet</code> and <code>go test -race</code>, bump the semantic version (<code>major</code>/<code>release:major</code> or <code>BREAKING CHANGE</code>/<code>!:</code> → major; <code>minor</code>/<code>release:minor</code> or <code>feat:</code> → minor; otherwise patch), tag <code>vX.Y.Z</code>, cross-compile static binaries for Linux, macOS, and Windows (<code>amd64</code>/<code>arm64</code>), attach <code>checksums.txt</code>, and publish a GitHub Release.</p>

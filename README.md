@@ -324,7 +324,7 @@ In **layoutless mode**, Testo skips `getBoundingClientRect()` pixel checks, trig
 
 ## Markdown Test Cases, Grouping & Sessions
 
-See **[TEST_CASE_GUIDE.md](TEST_CASE_GUIDE.md)** for full examples, action phrasing tips, and best practices for local Ollama models.
+See **[TEST_CASE_GUIDE.md](TEST_CASE_GUIDE.md)** for full examples, action phrasing tips, and best practices for local Ollama models—or install the portable **[Testo Test Author Skill](skills/testo-test-author/SKILL.md)** in Claude or ChatGPT to generate valid test cases automatically.
 
 ```text
 testcases/
@@ -483,6 +483,8 @@ testo/
 │   ├── server/                # Web dashboard UI, batch run API, history, auth & tests
 │   ├── testcase/              # Markdown parser, group.yaml loader, numeric ordering & tests
 │   └── visual/                # Zero-dependency PNG visual regression diffing & tests
+├── skills/
+│   └── testo-test-author/     # Portable SKILL.md for Claude, ChatGPT & coding agents
 ├── testcases/
 │   └── example.md             # Sample Markdown test case
 ├── testo.yaml                 # Default configuration file

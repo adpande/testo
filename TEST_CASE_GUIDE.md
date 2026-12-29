@@ -2,6 +2,8 @@
 
 This guide explains how to write, organize, order, and run Markdown test cases in **Testo** so local Ollama models execute them reliably.
 
+> **AI Authoring Skill:** Install [skills/testo-test-author/SKILL.md](skills/testo-test-author/SKILL.md) in **Claude**, **ChatGPT**, **Claude Code**, or **Antigravity** to generate and review valid Testo test cases automatically.
+
 > **Important:** Testo treats every `*.md` file inside `testcases/` as an executable test case. Keep documentation files (like this guide) outside `testcases/`.
 
 ---
