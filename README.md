@@ -559,6 +559,19 @@ testo/
 
 ---
 
+## Releasing on GitHub
+
+Releases are automated by [.github/workflows/release.yml](.github/workflows/release.yml) and trigger **only when a pull request/branch is merged into `main`** (direct pushes and unmerged closed PRs do not release).
+
+Semantic versioning and Git tagging are computed automatically from the latest `v*.*.*` tag (starting at `v0.0.1` if none exists yet):
+- **Major bump** — PR label `major` / `release:major`, or PR title containing `BREAKING CHANGE` or `!:` (e.g. `feat!: ...`)
+- **Minor bump** — PR label `minor` / `release:minor`, or PR title starting with `feat:`
+- **Patch bump** — default for all other merged PRs
+
+The workflow runs `go vet ./...` and `go test -race ./...`, creates and pushes the new annotated Git tag, cross-compiles static binaries with the embedded version (`testo version`) for Linux (`amd64`/`arm64`), macOS (`amd64`/`arm64`), and Windows (`amd64`), generates `checksums.txt`, and publishes a GitHub Release with auto-generated notes.
+
+---
+
 ## Troubleshooting
 
 - **`no Go files in .` when running `go run .`**
