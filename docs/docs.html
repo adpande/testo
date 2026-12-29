@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentation — Testo</title>
+  <meta name="description" content="Complete Testo documentation: installation, CLI commands, testo.yaml configuration, Markdown test cases, visual diffing, server mode, scheduler, Git sync, and Google Chat alerts." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad2" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#logoGrad2)" />
+          <path d="M9.5 16.5l4.2 4.2L22.8 11.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Testo</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="docs.html" class="active">Docs</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme">☀</button>
+        <a class="btn sm" href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container docs-layout">
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <input class="sidebar-search" id="docs-search" type="search" placeholder="Filter sections..." />
+
+      <div class="side-group">Getting Started</div>
+      <a href="#quickstart">Quick Start</a>
+      <a href="#cli">CLI Commands &amp; Flags</a>
+      <a href="#config">Configuration (testo.yaml)</a>
+
+      <div class="side-group">Authoring Tests</div>
+      <a href="#writing-tests">Markdown Test Cases</a>
+      <a href="#sessions">Sessions &amp; Parallelism</a>
+      <a href="#engines">Browser Engines</a>
+
+      <div class="side-group">Verification &amp; Reports</div>
+      <a href="#visual">Visual Diffing &amp; Screenshots</a>
+      <a href="#reports">Timestamped Reports &amp; Graphs</a>
+
+      <div class="side-group">Platform &amp; Automation</div>
+      <a href="#dashboard">Web Dashboard &amp; Scheduler</a>
+      <a href="#api">REST API Reference</a>
+      <a href="#gitsync">Git Test Case Sync</a>
+      <a href="#alerts">Google Chat Alerts</a>
+      <a href="#releases">GitHub Releases</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+    </aside>
+
+    <article class="doc-content">
+      <h1>Testo Documentation</h1>
+      <p>Everything you need to install, configure, write Markdown tests, run suites in parallel, inspect visual diffs, schedule runs, and ship releases with <strong>Testo</strong>.</p>
+
+      <h2 id="quickstart">Quick Start</h2>
+      <p>Prerequisites: <strong>Ollama</strong> running locally (default <code>http://localhost:11434</code>), <strong>Lightpanda</strong> (or Chromium), and <strong>Go 1.22+</strong> if building from source.</p>
+      <div class="code-block">
+        <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+        <pre># Install Lightpanda via Homebrew
+brew install lightpanda-io/browser/lightpanda
+
+# Start Ollama and pull your model
+ollama serve
+ollama pull gemma4
+
+# Build Testo from source (or download a prebuilt binary from GitHub Releases)
+git clone https://github.com/adpande/testo.git
+cd testo
+go mod tidy
+go test ./...
+go build -o bin/testo ./cmd/testo
+
+# Verify setup, list tests, and execute
+./bin/testo check
+./bin/testo list
+./bin/testo run --verbose</pre>
+      </div>
+
+      <h2 id="cli">CLI Commands &amp; Flags</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>testo init</code></td><td>Creates default <code>testo.yaml</code> and sample <code>testcases/example.md</code>.</td></tr>
+            <tr><td><code>testo sync [flags]</code></td><td>Clones or pulls remote test cases from <code>git.repo_url</code>.</td></tr>
+            <tr><td><code>testo check [flags]</code></td><td>Verifies Ollama connectivity, model availability, browser, Git, and alert config.</td></tr>
+            <tr><td><code>testo list [flags] [path]</code></td><td>Lists discovered Markdown tests grouped and sorted numerically.</td></tr>
+            <tr><td><code>testo run [flags] [path]</code></td><td>Executes all tests under <code>path</code> or a single <code>.md</code> file. Exits <code>1</code> on failure.</td></tr>
+            <tr><td><code>testo serve [flags]</code></td><td>Starts the web dashboard, batch runner, history viewer, and cron scheduler.</td></tr>
+            <tr><td><code>testo version</code></td><td>Prints the embedded release version (<code>-v</code>, <code>--version</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Common Flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>--config &lt;path&gt;</code></td><td>Path to YAML config file (default <code>testo.yaml</code>).</td></tr>
+            <tr><td><code>--model &lt;name&gt;</code></td><td>Override <code>ollama.model</code>.</td></tr>
+            <tr><td><code>--ollama-url &lt;url&gt;</code></td><td>Override <code>ollama.url</code>.</td></tr>
+            <tr><td><code>--browser &lt;engine&gt;</code></td><td><code>lightpanda</code>, <code>chromium</code>, <code>chrome-headless-shell</code>, <code>obscura</code>, <code>moli</code>, or <code>cdp</code>.</td></tr>
+            <tr><td><code>--cdp-url &lt;url&gt;</code></td><td>Override <code>browser.cdp_url</code>.</td></tr>
+            <tr><td><code>--browser-path &lt;path&gt;</code></td><td>Override <code>browser.executable_path</code>.</td></tr>
+            <tr><td><code>--group &lt;name&gt;</code></td><td>Filter <code>list</code>/<code>run</code> to a subfolder group (including nested subgroups).</td></tr>
+            <tr><td><code>--google-chat-webhook &lt;url&gt;</code></td><td>Override webhook URL (or set <code>TESTO_GOOGLE_CHAT_WEBHOOK</code>).</td></tr>
+            <tr><td><code>--google-chat-on &lt;event&gt;</code></td><td><code>failure</code> (default) or <code>all</code>.</td></tr>
+            <tr><td><code>--git-repo &lt;url&gt;</code></td><td>Override <code>git.repo_url</code> (or set <code>TESTO_GIT_REPO</code>).</td></tr>
+            <tr><td><code>--git-branch &lt;name&gt;</code></td><td>Override <code>git.branch</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Execution Flags (<code>run</code> &amp; <code>serve</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Applies To</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>--headless &lt;true|false&gt;</code></td><td><code>run</code>, <code>serve</code></td><td>Toggle headless browser mode.</td></tr>
+            <tr><td><code>--shared-session &lt;true|false&gt;</code></td><td><code>run</code>, <code>serve</code></td><td>Share one browser session per group (default <code>true</code>).</td></tr>
+            <tr><td><code>--concurrency &lt;n&gt;</code></td><td><code>run</code>, <code>serve</code></td><td>Parallel workers across independent groups and isolated tests.</td></tr>
+            <tr><td><code>--visual</code></td><td><code>run</code>, <code>serve</code></td><td>Enable PNG visual regression diffing (rendering engines only).</td></tr>
+            <tr><td><code>--update-baselines</code></td><td><code>run</code>, <code>serve</code></td><td>Refresh approved baseline PNGs (implies <code>--visual</code>).</td></tr>
+            <tr><td><code>--report-dir &lt;path&gt;</code></td><td><code>run</code>, <code>serve</code></td><td>Override report directory (default <code>reports</code>).</td></tr>
+            <tr><td><code>--report-format &lt;list&gt;</code></td><td><code>run</code></td><td>Comma-separated formats: <code>html,json</code>.</td></tr>
+            <tr><td><code>--max-steps &lt;n&gt;</code></td><td><code>run</code></td><td>Override <code>runner.max_steps</code> per test case.</td></tr>
+            <tr><td><code>--verbose</code></td><td><code>run</code></td><td>Print each LLM step, action, error, and thought.</td></tr>
+            <tr><td><code>--addr &lt;host:port&gt;</code></td><td><code>serve</code></td><td>Listen address (default <code>127.0.0.1:8080</code>).</td></tr>
+            <tr><td><code>--auth-user</code> / <code>--auth-pass</code></td><td><code>serve</code></td><td>Enable login auth (or set <code>TESTO_AUTH_USER</code> / <code>TESTO_AUTH_PASS</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="config">Configuration (<code>testo.yaml</code>)</h2>
+      <div class="code-block">
+        <div class="code-header"><span>testo.yaml</span><button class="copy-btn">Copy</button></div>
+        <pre>ollama:
+  url: "http://localhost:11434"
+  model: "gemma4"
+  timeout_seconds: 120
+  temperature: 0.0
+
+testcases_dir: "testcases"
+
+git:
+  repo_url: ""
+  branch: ""
+  subdir: ""
+  auto_sync: true
+  depth: 1
+
+browser:
+  engine: "lightpanda" # lightpanda | chromium | chrome-headless-shell | obscura | moli | cdp
+  headless: true
+  cdp_url: ""
+  executable_path: ""
+  args: []
+  # layoutless: false  # auto-true for lightpanda, obscura, moli
+  viewport_width: 1280
+  viewport_height: 800
+  step_timeout_seconds: 15
+  screenshot_dir: "reports/screenshots"
+
+runner:
+  base_url: ""
+  max_steps: 15
+  wait_after_action_ms: 500
+  shared_group_session: true
+  concurrency: 1
+
+report:
+  dir: "reports"
+  history: true
+  formats: ["html", "json"]
+
+server:
+  addr: "127.0.0.1:8080"
+  auth:
+    enabled: false
+    username: ""
+    password: ""
+
+notifications:
+  google_chat:
+    webhook_url: ""
+    mode: "per_test" # per_test | summary
+    on: "failure"    # failure | all
+    timeout_seconds: 10
+
+visual:
+  enabled: false
+  baseline_dir: "baselines"
+  diff_dir: "reports/diffs"
+  threshold: 0.01
+  update_baselines: false</pre>
+      </div>
+
+      <h2 id="writing-tests">Markdown Test Cases</h2>
+      <div class="callout">
+        <strong>Note:</strong> Every <code>*.md</code> file inside <code>testcases/</code> is parsed as an executable test case. Keep documentation files outside <code>testcases/</code>.
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/1_auth/1_login.md</span><button class="copy-btn">Copy</button></div>
+        <pre>---
+name: Valid Login
+url: https://your-app.local/login
+order: 1
+max_steps: 10
+---
+1. Enter `demo@example.com` into the email field.
+2. Enter `secret123` into the password field.
+3. Click the "Sign in" button.
+
+## Expected
+- The page navigates to the dashboard.
+- A "Welcome" heading is visible.</pre>
+      </div>
+
+      <h3>Frontmatter Fields</h3>
+      <ul>
+        <li><code>name</code> — display title (defaults to filename without <code>.md</code> or numeric prefix).</li>
+        <li><code>url</code> — start URL (falls back to <code>runner.base_url</code>).</li>
+        <li><code>order</code> — explicit numeric order overriding filename prefix (<code>1_</code>, <code>2_</code>, <code>10_</code>).</li>
+        <li><code>max_steps</code> — step limit override for this test.</li>
+        <li><code>session</code> — <code>false</code> runs in an isolated session; <code>true</code> forces sharing the group session.</li>
+        <li><code>parallel</code> — <code>false</code> executes exclusively with no other test running concurrently.</li>
+        <li><code>visual</code> / <code>visual_threshold</code> — per-test visual diff enablement and pixel-ratio tolerance.</li>
+      </ul>
+
+      <h2 id="sessions">Sessions &amp; Parallelism</h2>
+      <p>Tests inside a group share one browser session (cookies, <code>localStorage</code>, and current page) by default, so <code>2_profile.md</code> continues logged in right after <code>1_login.md</code>. Switching groups starts a fresh isolated context (incognito on Chromium).</p>
+      <div class="code-block">
+        <div class="code-header"><span>testcases/2_isolated/group.yaml</span><button class="copy-btn">Copy</button></div>
+        <pre>shared_session: false
+parallel: false</pre>
+      </div>
+      <p><strong>Precedence:</strong> test frontmatter (<code>session</code> / <code>parallel</code>) → folder <code>group.yaml</code> (<code>shared_session</code> / <code>parallel</code>) → global <code>runner.*</code> / CLI flags.</p>
+      <p>When <code>--concurrency &gt; 1</code>, independent groups and isolated tests run in parallel, while shared-session tests in the same group remain strictly sequential. If any test in a shared group sets <code>parallel: false</code>, the whole group runs serially.</p>
+
+      <h2 id="engines">Browser Engines</h2>
+      <ul>
+        <li><strong><code>lightpanda</code> (default)</strong> — auto-starts <code>lightpanda serve</code> if in <code>PATH</code>/<code>executable_path</code>, or connects to <code>cdp_url</code> / <code>ws://127.0.0.1:9222</code>. Layoutless by default.</li>
+        <li><strong><code>chromium</code></strong> (alias <code>chrome</code>) — launched via <code>go-rod</code> (auto-downloaded if unset) or attached to <code>cdp_url</code>.</li>
+        <li><strong><code>chrome-headless-shell</code></strong> — auto-detects binary in <code>PATH</code> or uses <code>executable_path</code>; always headless.</li>
+        <li><strong><code>obscura</code> / <code>moli</code></strong> — Rust-based layoutless CDP engines connecting to <code>cdp_url</code> or <code>ws://127.0.0.1:9222</code>.</li>
+        <li><strong><code>cdp</code></strong> (alias <code>remote</code>) — connects to any external WebSocket or HTTP CDP URL (requires <code>browser.cdp_url</code>).</li>
+      </ul>
+
+      <h2 id="visual">Visual Diffing &amp; Failure Screenshots</h2>
+      <p>Failure screenshots are saved automatically to <code>reports/screenshots/</code> whenever running on a rendering engine (<code>chromium</code>, <code>chrome-headless-shell</code>, or rendering <code>cdp</code>). Lightpanda skips pixel rendering and screenshots.</p>
+      <div class="code-block">
+        <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+        <pre># Create baselines on first run, then compare on future runs
+./bin/testo run --browser chromium --visual --verbose
+
+# Accept intended UI changes and refresh baselines
+./bin/testo run --browser chromium --update-baselines</pre>
+      </div>
+
+      <h2 id="reports">Timestamped Reports &amp; Graphs</h2>
+      <p>Every run permanently saves a unique timestamped archive under <code>reports/runs/&lt;YYYYMMDD-HHMMSS.mmm&gt;/</code> (<code>report.html</code> and <code>report.json</code>), updates the latest <code>reports/report.{html,json}</code>, and appends to <code>reports/history.json</code>.</p>
+      <p>Each HTML report is completely self-contained (zero CDN dependencies) and includes KPI cards, a Pass/Fail donut chart, stacked group bars, per-test duration bars, a run-history trend line, and an expandable filterable step trace with embedded failure screenshots.</p>
+
+      <h2 id="dashboard">Web Dashboard &amp; Scheduler (<code>testo serve</code>)</h2>
+      <div class="code-block">
+        <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+        <pre>./bin/testo serve --addr 127.0.0.1:8080 --auth-user admin --auth-pass change-me</pre>
+      </div>
+      <ul>
+        <li><strong>Test Cases tab</strong> — browse groups, search, select multiple checkboxes for <strong>Run Selected</strong> batch execution, or click any test case to view its instructions and full pass/fail history.</li>
+        <li><strong>Run Results tab</strong> — live progress bar, Stop Run control, execution timestamps (<code>Started</code>/<code>Finished</code>), step traces, and inline failure screenshots.</li>
+        <li><strong>Reports &amp; Graphs tab</strong> — live SVG charts and a table of every archived run with direct HTML/JSON links.</li>
+        <li><strong>Schedules tab</strong> — persistent 5-field cron or <code>@every</code> schedules (stored in <code>reports/schedules.json</code>) targeting all tests, a group, or picked test cases.</li>
+      </ul>
+
+      <h2 id="api">REST API Reference</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method &amp; Path</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /api/login</code> · <code>POST /api/logout</code></td><td>Cookie session login/logout (HttpOnly, 24h expiry, constant-time compare).</td></tr>
+            <tr><td><code>GET /api/status</code></td><td>Config summary, Ollama reachability, and active run progress.</td></tr>
+            <tr><td><code>GET /api/groups</code></td><td>Discovered groups sorted numerically with counts.</td></tr>
+            <tr><td><code>GET /api/testcases?group=</code></td><td>Parsed Markdown test cases and metadata.</td></tr>
+            <tr><td><code>POST /api/run</code></td><td>Start a run (<code>{}</code>, <code>{"group":"..."}</code>, <code>{"id":"..."}</code>, or <code>{"ids":[...]}</code>).</td></tr>
+            <tr><td><code>POST /api/stop</code></td><td>Cancel an active run.</td></tr>
+            <tr><td><code>GET /api/report</code> · <code>GET /api/runs</code></td><td>Latest report JSON and full archived run list (newest first).</td></tr>
+            <tr><td><code>GET /api/testcase-history?id=</code></td><td>All past executions, pass/fail totals, timestamps, and report links for one test.</td></tr>
+            <tr><td><code>POST /api/sync</code></td><td>Clone/pull latest test cases from <code>git.repo_url</code>.</td></tr>
+            <tr><td><code>GET /api/schedules</code> · <code>POST /api/schedules</code></td><td>List or create cron/interval schedules.</td></tr>
+            <tr><td><code>POST /api/schedules/toggle</code> · <code>run</code> · <code>delete</code></td><td>Pause/resume, trigger immediately, or delete a schedule.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="gitsync">Git Test Case Sync</h2>
+      <div class="code-block">
+        <div class="code-header"><span>testo.yaml</span><button class="copy-btn">Copy</button></div>
+        <pre>git:
+  repo_url: "https://github.com/your-org/your-testcases.git"
+  branch: "main"
+  subdir: "e2e"
+  auto_sync: true
+  depth: 1</pre>
+      </div>
+      <p>Run <code>./bin/testo sync</code> or click <strong>Sync Git</strong> in the dashboard header to pull the latest commits.</p>
+
+      <h2 id="alerts">Google Chat Alerts</h2>
+      <div class="code-block">
+        <div class="code-header"><span>testo.yaml</span><button class="copy-btn">Copy</button></div>
+        <pre>notifications:
+  google_chat:
+    webhook_url: "https://chat.googleapis.com/v1/spaces/SPACE_ID/messages?key=...&amp;token=..."
+    mode: "per_test" # or "summary"
+    on: "failure"    # "failure" (only failed) or "all" (every pass &amp; fail)
+    timeout_seconds: 10</pre>
+      </div>
+      <p>You can also supply <code>TESTO_GOOGLE_CHAT_WEBHOOK</code> or <code>--google-chat-webhook</code> and <code>--google-chat-on all</code> at runtime.</p>
+
+      <h2 id="releases">GitHub Releases</h2>
+      <p>Merging a PR/branch into <code>main</code> triggers <code>.github/workflows/release.yml</code> to run <code>go vet</code> and <code>go test -race</code>, bump the semantic version (<code>major</code>/<code>release:major</code> or <code>BREAKING CHANGE</code>/<code>!:</code> → major; <code>minor</code>/<code>release:minor</code> or <code>feat:</code> → minor; otherwise patch), tag <code>vX.Y.Z</code>, cross-compile static binaries for Linux, macOS, and Windows (<code>amd64</code>/<code>arm64</code>), attach <code>checksums.txt</code>, and publish a GitHub Release.</p>
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <ul>
+        <li><strong><code>no Go files in .</code></strong> — Run <code>go run ./cmd/testo &lt;command&gt;</code> or build with <code>go build -o bin/testo ./cmd/testo</code>.</li>
+        <li><strong><code>go.sum</code> mismatch</strong> — Run <code>go mod tidy</code>.</li>
+        <li><strong>Ollama connection error</strong> — Ensure <code>ollama serve</code> is running and check with <code>./bin/testo check</code>.</li>
+        <li><strong>Lightpanda not found</strong> — Install via <code>brew install lightpanda-io/browser/lightpanda</code> or run with <code>--browser chromium</code>.</li>
+        <li><strong>No screenshots or visual diffs</strong> — Switch from layoutless Lightpanda to <code>--browser chromium</code> or <code>chrome-headless-shell</code>.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 adpande · <a href="https://github.com/adpande/testo/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a></div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

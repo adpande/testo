@@ -4,6 +4,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Powered by Ollama](https://img.shields.io/badge/LLM-Local_Ollama-black)](https://ollama.com/)
 [![Default Engine: Lightpanda](https://img.shields.io/badge/Browser-Lightpanda-22c55e)](https://lightpanda.io/)
+[![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-38bdf8)](https://adpande.github.io/testo/)
 
 **Local-first, AI-powered browser QA testing in a single Go binary.**
 

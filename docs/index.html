@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Testo — Local-First AI Browser Testing in Go</title>
+  <meta name="description" content="Write plain-English Markdown test cases and run them with local Ollama, Lightpanda, parallel group sessions, visual regression diffing, timestamped SVG reports, and a built-in scheduler dashboard." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#logoGrad)" />
+          <path d="M9.5 16.5l4.2 4.2L22.8 11.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Testo</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#features">Features</a>
+        <a href="#preview">Dashboard</a>
+        <a href="#engines">Engines</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="docs.html">Docs</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme">☀</button>
+        <a class="btn sm" href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Single Go Binary · Zero Cloud Dependencies</div>
+        <h1>AI browser testing built for <span class="gradient-text">speed, privacy &amp; clarity.</span></h1>
+        <p class="lead">
+          Write plain-English test cases in Markdown. <strong>Testo</strong> drives <strong>Lightpanda</strong>, <strong>Chromium</strong>, or any CDP browser using your local <strong>Ollama</strong> LLM—complete with shared group sessions, parallel workers, visual diffing, timestamped SVG reports, a cron scheduler dashboard, and Google Chat alerts.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="docs.html#quickstart">Get Started →</a>
+          <a class="btn" href="docs.html">Read Documentation</a>
+          <a class="btn" href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Download Binaries</a>
+        </div>
+        <div class="badges">
+          <span class="badge">Go 1.22+</span>
+          <span class="badge green">Lightpanda Default</span>
+          <span class="badge">Local Ollama</span>
+          <span class="badge">Apache 2.0</span>
+          <span class="badge">Linux · macOS · Windows</span>
+        </div>
+      </div>
+
+      <div class="terminal" aria-label="Testo CLI example output">
+        <div class="term-bar">
+          <span class="term-dot" style="background:#ef4444"></span>
+          <span class="term-dot" style="background:#f59e0b"></span>
+          <span class="term-dot" style="background:#22c55e"></span>
+          <span class="term-title">~/testo</span>
+        </div>
+        <div class="term-body">
+          <div><span class="t-prompt">$</span> testo run --concurrency 3 --verbose</div>
+          <div class="t-dim">Running 4 test case(s) with model "gemma4" (browser: lightpanda, workers: 3)</div>
+          <br />
+          <div class="t-head">Group: 1_auth</div>
+          <div><span class="t-pass">[PASS]</span> #1 login (testcases/1_auth/1_login.md) — 1.4s <span class="t-dim">[15:30:02]</span></div>
+          <div><span class="t-pass">[PASS]</span> #2 profile (testcases/1_auth/2_profile.md) — 0.9s <span class="t-dim">[15:30:04]</span></div>
+          <div class="t-head">Group: 2_checkout</div>
+          <div><span class="t-pass">[PASS]</span> #1 cart (testcases/2_checkout/1_cart.md) — 1.8s <span class="t-dim">[15:30:03]</span></div>
+          <div><span class="t-fail">[FAIL]</span> #2 coupon (testcases/2_checkout/2_coupon.md) — 2.1s <span class="t-dim">[15:30:05]</span></div>
+          <div class="t-dim">&nbsp;&nbsp;reason: Expected "10% applied" banner not visible</div>
+          <br />
+          <div>Summary: <strong>3 passed, 1 failed</strong> (4 total)</div>
+          <div class="t-dim">Reports saved: reports/runs/20261229-153005.412/report.html</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it flows -->
+    <section class="section">
+      <div class="section-head">
+        <h2>From Markdown to actionable QA reports</h2>
+        <p>No brittle XPath selectors or cloud SaaS lock-in. Testo runs entirely on your machine or CI runner.</p>
+      </div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-num">Step 01</div>
+          <h3>Write plain English</h3>
+          <p>Create <code>1_login.md</code> inside <code>testcases/1_auth/</code> with optional YAML frontmatter and clear <code>## Expected</code> checks.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 02</div>
+          <h3>Run with Ollama</h3>
+          <p>Testo stamps visible interactive elements with <code>data-testo-id</code> and loops structured JSON actions from your local LLM.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 03</div>
+          <h3>Share or isolate</h3>
+          <p>Tests in a group share one browser session by default. Opt out anytime with <code>session: false</code> or <code>parallel: false</code>.</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Step 04</div>
+          <h3>Archive &amp; alert</h3>
+          <p>Every run saves timestamped HTML/JSON reports with SVG graphs, failure screenshots, visual diffs, and Google Chat alerts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>Everything you need for autonomous QA</h2>
+        <p>Purpose-built features wrapped in one dependency-light Go binary.</p>
+      </div>
+      <div class="features-grid">
+        <article class="card">
+          <div class="feature-icon">📝</div>
+          <h3>Markdown Test Cases</h3>
+          <p>Organize tests into nested groups with numeric execution order (<code>1_</code>, <code>2_</code>, <code>10_</code>) and optional frontmatter overrides.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">⚡</div>
+          <h3>Lightpanda Default Engine</h3>
+          <p>Runs AI-native, layoutless Lightpanda out of the box for instant startup and ~10× less RAM, with seamless fallback to Chromium or any CDP browser.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🔒</div>
+          <h3>Local Ollama Privacy</h3>
+          <p>All page snapshots and test prompts stay on your local machine at <code>http://localhost:11434</code>. Switch models anytime in <code>testo.yaml</code>.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🔗</div>
+          <h3>Group Sessions &amp; Parallelism</h3>
+          <p>Keep cookies and login state across tests in a group while running independent groups concurrently. Disable either per test or via <code>group.yaml</code>.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🖼️</div>
+          <h3>Visual Regression Diffing</h3>
+          <p>Zero-dependency PNG pixel comparison with anti-aliasing tolerance, dimension checks, automatic baselines, and highlighted magenta diff images.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">📊</div>
+          <h3>Timestamped SVG Reports</h3>
+          <p>Every run archives <code>reports/runs/&lt;ts&gt;/report.{html,json}</code> with KPI cards, donut, group, duration, and run-history trend charts—zero CDNs.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🖥️</div>
+          <h3>Built-In Web Dashboard</h3>
+          <p>Start <code>testo serve</code> to multi-select tests with checkboxes, run batches, inspect live step traces, view per-test pass/fail history, and open screenshots.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">⏰</div>
+          <h3>Cron &amp; Interval Scheduler</h3>
+          <p>Schedule recurring runs (<code>0 9 * * 1-5</code>, <code>@hourly</code>, <code>@every 30m</code>) for all tests, a group, or specific checked tests—persisted across restarts.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🔐</div>
+          <h3>Login Auth &amp; Security</h3>
+          <p>Protect <code>testo serve</code> with a built-in login page, HttpOnly random session cookies, constant-time checks, and HTTP Basic Auth for CI scripts.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🔄</div>
+          <h3>Git Test Case Sync</h3>
+          <p>Configure <code>git.repo_url</code>, branch, and subdirectory in <code>testo.yaml</code> to auto-clone/pull suites on run or click <strong>Sync Git</strong> in the UI.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">💬</div>
+          <h3>Google Chat Webhooks</h3>
+          <p>Send immediate per-test or digest run alerts to Google Chat—configurable for <code>on: "failure"</code> only or <code>on: "all"</code> executions.</p>
+        </article>
+        <article class="card">
+          <div class="feature-icon">🚀</div>
+          <h3>Automated GitHub Releases</h3>
+          <p>Merging a PR into <code>main</code> runs tests, bumps semver, tags, cross-compiles Linux/macOS/Windows binaries, and publishes checksums.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Visual Report Preview -->
+    <section class="section" id="preview">
+      <div class="section-head">
+        <h2>Interactive reports &amp; dashboard built right in</h2>
+        <p>Every run produces an offline-ready visual dashboard with inline SVG charts, filterable traces, and complete run history.</p>
+      </div>
+      <div class="card" style="padding:26px">
+        <div class="mock-kpi">
+          <div class="kpi-box"><div class="kpi-label">Total Tests</div><div class="kpi-value">24</div></div>
+          <div class="kpi-box"><div class="kpi-label">Passed</div><div class="kpi-value green">22</div></div>
+          <div class="kpi-box"><div class="kpi-label">Failed</div><div class="kpi-value red">2</div></div>
+          <div class="kpi-box"><div class="kpi-label">Pass Rate</div><div class="kpi-value">91.7%</div></div>
+        </div>
+        <div class="preview-grid">
+          <div class="kpi-box">
+            <div class="kpi-label" style="margin-bottom:8px">Pass / Fail Ratio</div>
+            <svg viewBox="0 0 220 140" width="100%" height="140" role="img" aria-label="Sample donut chart showing 92 percent pass rate">
+              <circle cx="80" cy="70" r="48" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="16"></circle>
+              <circle cx="80" cy="70" r="48" fill="none" stroke="#22c55e" stroke-width="16" stroke-dasharray="276 302" transform="rotate(-90 80 70)"></circle>
+              <circle cx="80" cy="70" r="48" fill="none" stroke="#ef4444" stroke-width="16" stroke-dasharray="26 302" stroke-dashoffset="-276" transform="rotate(-90 80 70)"></circle>
+              <text x="80" y="76" text-anchor="middle" fill="currentColor" font-size="18" font-weight="800">92%</text>
+              <text x="148" y="64" fill="#22c55e" font-size="12" font-weight="600">Pass: 22</text>
+              <text x="148" y="84" fill="#ef4444" font-size="12" font-weight="600">Fail: 2</text>
+            </svg>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" style="margin-bottom:8px">Results by Group</div>
+            <svg viewBox="0 0 260 140" width="100%" height="140" role="img" aria-label="Sample bar chart showing pass and fail counts per group">
+              <text x="72" y="34" text-anchor="end" fill="#94a3b8" font-size="11">1_auth</text>
+              <rect x="80" y="22" width="150" height="16" rx="4" fill="#22c55e"></rect>
+              <text x="72" y="68" text-anchor="end" fill="#94a3b8" font-size="11">2_checkout</text>
+              <rect x="80" y="56" width="110" height="16" rx="4" fill="#22c55e"></rect>
+              <rect x="190" y="56" width="40" height="16" rx="4" fill="#ef4444"></rect>
+              <text x="72" y="102" text-anchor="end" fill="#94a3b8" font-size="11">3_search</text>
+              <rect x="80" y="90" width="126" height="16" rx="4" fill="#22c55e"></rect>
+            </svg>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" style="margin-bottom:8px">Run History Trend</div>
+            <svg viewBox="0 0 260 140" width="100%" height="140" role="img" aria-label="Sample trend line chart showing pass rate improving over recent runs">
+              <line x1="28" y1="24" x2="244" y2="24" stroke="rgba(148,163,184,0.2)" stroke-dasharray="3 3"></line>
+              <line x1="28" y1="70" x2="244" y2="70" stroke="rgba(148,163,184,0.2)" stroke-dasharray="3 3"></line>
+              <line x1="28" y1="116" x2="244" y2="116" stroke="rgba(148,163,184,0.25)"></line>
+              <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="36,92 78,76 120,68 162,48 204,38 238,32"></polyline>
+              <circle cx="36" cy="92" r="4" fill="#ef4444"></circle>
+              <circle cx="78" cy="76" r="4" fill="#ef4444"></circle>
+              <circle cx="120" cy="68" r="4" fill="#ef4444"></circle>
+              <circle cx="162" cy="48" r="4" fill="#22c55e"></circle>
+              <circle cx="204" cy="38" r="4" fill="#22c55e"></circle>
+              <circle cx="238" cy="32" r="4" fill="#22c55e"></circle>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engines -->
+    <section class="section" id="engines">
+      <div class="section-head">
+        <h2>Pick the right browser engine for every suite</h2>
+        <p>Default to ultra-lightweight Lightpanda for fast DOM testing, or swap to Chromium for screenshots and visual diffs.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Type</th>
+              <th>Screenshots &amp; Visual Diffs</th>
+              <th>Connection</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>lightpanda</code> <span class="badge green">Default</span></td>
+              <td>Layoutless · Zig + V8</td>
+              <td>Skipped</td>
+              <td>Auto-starts <code>lightpanda serve</code> or connects to <code>cdp_url</code></td>
+            </tr>
+            <tr>
+              <td><code>chromium</code></td>
+              <td>Full Chromium / Chrome</td>
+              <td>Supported</td>
+              <td>Managed via <code>go-rod</code> or attaches to <code>cdp_url</code></td>
+            </tr>
+            <tr>
+              <td><code>chrome-headless-shell</code></td>
+              <td>Lightweight Headless Shell</td>
+              <td>Supported</td>
+              <td>Auto-detects in <code>PATH</code> or uses <code>executable_path</code></td>
+            </tr>
+            <tr>
+              <td><code>obscura</code></td>
+              <td>Layoutless · Rust</td>
+              <td>Skipped</td>
+              <td>Connects via <code>cdp_url</code> or <code>ws://127.0.0.1:9222</code></td>
+            </tr>
+            <tr>
+              <td><code>moli</code></td>
+              <td>Layoutless · Rust</td>
+              <td>Skipped</td>
+              <td>Connects via <code>cdp_url</code> or <code>ws://127.0.0.1:9222</code></td>
+            </tr>
+            <tr>
+              <td><code>cdp</code></td>
+              <td>Any External / Remote CDP</td>
+              <td>Depends on target</td>
+              <td>Requires <code>browser.cdp_url</code> (<code>ws://</code>, <code>wss://</code>, <code>http://</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <h2>Up and running in 60 seconds</h2>
+        <p>Install Lightpanda and Ollama, write a Markdown file, and launch Testo.</p>
+      </div>
+      <div class="split-2">
+        <div class="card">
+          <h3>1. Install &amp; Build</h3>
+          <div class="code-block">
+            <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+            <pre>brew install lightpanda-io/browser/lightpanda
+ollama pull gemma4
+
+git clone https://github.com/adpande/testo.git
+cd testo
+go build -o bin/testo ./cmd/testo
+./bin/testo check</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>2. Run &amp; Open Dashboard</h3>
+          <div class="code-block">
+            <div class="code-header"><span>bash</span><button class="copy-btn">Copy</button></div>
+            <pre># Run all suites with 3 parallel workers
+./bin/testo run --concurrency 3 --verbose
+
+# Or launch the interactive dashboard &amp; scheduler
+./bin/testo serve --auth-user admin --auth-pass change-me
+# Open http://127.0.0.1:8080</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="cta-card">
+        <h2>Ready to automate your QA workflow?</h2>
+        <p>Explore the full CLI reference, <code>testo.yaml</code> schema, Markdown test case guide, REST API docs, and troubleshooting tips.</p>
+        <div class="hero-cta" style="justify-content:center;margin-bottom:0">
+          <a class="btn primary" href="docs.html">Open Full Documentation →</a>
+          <a class="btn" href="https://github.com/adpande/testo" target="_blank" rel="noopener">Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 adpande · Licensed under the <a href="https://github.com/adpande/testo/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>.</div>
+      <div class="footer-links">
+        <a href="docs.html">Documentation</a>
+        <a href="docs.html#writing-tests">Test Case Guide</a>
+        <a href="docs.html#api">REST API</a>
+        <a href="https://github.com/adpande/testo/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/adpande/testo" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
